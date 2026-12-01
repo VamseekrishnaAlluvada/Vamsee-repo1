@@ -30,14 +30,14 @@ export class UsersApi extends BaseApi {
   }
 
   /** POST https://jsonplaceholder.typicode.com/users/1 */
-  async rejectPOSTUsers1AgainstTheReadOnlyResource(): Promise<APIResponse> {
+  async returnANon2xxStatusForPOSTUsers1SinceThe(): Promise<APIResponse> {
     return this.send("POST", "https://jsonplaceholder.typicode.com/users/1", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/1?foo=bar */
-  async confirmGETUsers1IgnoresAnUnknownQuery(): Promise<APIResponse> {
+  async verifyGETUsers1IgnoresAnUnknownQuery(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/1?foo=bar", {
       headers: {"Accept":"application/json"},
     });
@@ -51,29 +51,22 @@ export class UsersApi extends BaseApi {
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/-1 */
-  async rejectGETUsers1WithANon2xxStatusWhenTheIdIs(): Promise<APIResponse> {
+  async returnANon2xxStatusForGETUsers1WhenTheIdIs(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/-1", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/99999999999 */
-  async return404ForGETUsers99999999999WhenTheIdIsA(): Promise<APIResponse> {
+  async return404ForGETUsers99999999999WhenTheIdIs(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/99999999999", {
       headers: {"Accept":"application/json"},
     });
   }
 
-  /** GET https://jsonplaceholder.typicode.com/users/1/ */
-  async confirmGETUsers1WithATrailingSlashDoesNot(): Promise<APIResponse> {
-    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1/", {
-      headers: {"Accept":"application/json"},
-    });
-  }
-
-  /** GET https://jsonplaceholder.typicode.com/users/1%20OR%201%3D1 */
-  async confirmGETUsers1WithASQLInjectionShapedId(): Promise<APIResponse> {
-    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1%20OR%201%3D1", {
+  /** GET https://jsonplaceholder.typicode.com/users/1%20OR%201=1 */
+  async verifyGETUsers1WithASQLInjectionShapedIdDoes(): Promise<APIResponse> {
+    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1%20OR%201=1", {
       headers: {"Accept":"application/json"},
     });
   }
