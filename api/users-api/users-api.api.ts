@@ -23,43 +23,44 @@ export class UsersApi extends BaseApi {
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/abc */
-  async rejectGETUsersAbcWithANon2xxStatusWhenTheId(): Promise<APIResponse> {
+  async rejectGETUsersAbcWithA4xxWhenTheIdIsNon(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/abc", {
       headers: {"Accept":"application/json"},
     });
   }
 
-  /** POST https://jsonplaceholder.typicode.com/users/1 */
-  async rejectPOSTUsers1AgainstTheReadOnlyResource(): Promise<APIResponse> {
-    return this.send("POST", "https://jsonplaceholder.typicode.com/users/1", {
-      headers: {"Accept":"application/json"},
-    });
-  }
-
-  /** GET https://jsonplaceholder.typicode.com/users/1?foo=bar */
-  async confirmGETUsers1IgnoresAnUnknownQuery(): Promise<APIResponse> {
-    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1?foo=bar", {
-      headers: {"Accept":"application/json"},
-    });
-  }
-
   /** GET https://jsonplaceholder.typicode.com/users/0 */
-  async return404ForGETUsers0WhenTheIdIsAtTheZero(): Promise<APIResponse> {
+  async return404ForGETUsers0WhenTheIdIsAtTheLower(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/0", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/-1 */
-  async rejectGETUsers1WithANon2xxStatusWhenTheIdIs(): Promise<APIResponse> {
+  async rejectGETUsers1WithANon2xxForANegativeId(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/-1", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/99999999999 */
-  async return404ForGETUsers99999999999WhenTheIdIsA(): Promise<APIResponse> {
+  async return404ForGETUsers99999999999WithAnOutOf(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/99999999999", {
+      headers: {"Accept":"application/json"},
+    });
+  }
+
+  /** POST https://jsonplaceholder.typicode.com/users/1 */
+  async rejectPOSTUsers1With404Or405ForAnUnsupported(): Promise<APIResponse> {
+    return this.send("POST", "https://jsonplaceholder.typicode.com/users/1", {
+      headers: {"Accept":"application/json","Content-Type":"application/json"},
+      data: "{}",
+    });
+  }
+
+  /** GET https://jsonplaceholder.typicode.com/users/1?foo=bar */
+  async confirmGETUsers1IgnoresAnUnknownQuery(): Promise<APIResponse> {
+    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1?foo=bar", {
       headers: {"Accept":"application/json"},
     });
   }
@@ -72,7 +73,7 @@ export class UsersApi extends BaseApi {
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/1%20OR%201%3D1 */
-  async confirmGETUsers1WithASQLInjectionShapedId(): Promise<APIResponse> {
+  async confirmGETUsers1WithASQLShapedIdReturnsA(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/1%20OR%201%3D1", {
       headers: {"Accept":"application/json"},
     });
