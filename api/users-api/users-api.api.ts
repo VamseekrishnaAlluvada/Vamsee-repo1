@@ -9,7 +9,7 @@ import { BaseApi } from '../base.api';
  */
 export class UsersApi extends BaseApi {
   /** GET https://jsonplaceholder.typicode.com/users/1 */
-  async verifyGETUsers1Returns200WithAJSONContent(): Promise<APIResponse> {
+  async verifyGETUsers1Returns200WithANonEmptyJSON(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/1", {
       headers: {"Accept":"application/json"},
     });
@@ -23,35 +23,35 @@ export class UsersApi extends BaseApi {
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/abc */
-  async rejectGETUsersAbcWithA4xxWhenTheIdIsNon(): Promise<APIResponse> {
+  async rejectGETUsersAbcWithANon2xxResponseForANon(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/abc", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/0 */
-  async return404ForGETUsers0WhenTheIdIsAtTheLower(): Promise<APIResponse> {
+  async return404ForGETUsers0WhenTheIdIsAtTheZero(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/0", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/-1 */
-  async rejectGETUsers1WithANon2xxForANegativeId(): Promise<APIResponse> {
+  async rejectGETUsers1WithANon2xxResponseForA(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/-1", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** GET https://jsonplaceholder.typicode.com/users/99999999999 */
-  async return404ForGETUsers99999999999WithAnOutOf(): Promise<APIResponse> {
+  async return404ForGETUsers99999999999WhenTheIdIs(): Promise<APIResponse> {
     return this.send("GET", "https://jsonplaceholder.typicode.com/users/99999999999", {
       headers: {"Accept":"application/json"},
     });
   }
 
   /** POST https://jsonplaceholder.typicode.com/users/1 */
-  async rejectPOSTUsers1With404Or405ForAnUnsupported(): Promise<APIResponse> {
+  async rejectPOSTUsers1WithANon2xxResponseForAn(): Promise<APIResponse> {
     return this.send("POST", "https://jsonplaceholder.typicode.com/users/1", {
       headers: {"Accept":"application/json","Content-Type":"application/json"},
       data: "{}",
@@ -72,9 +72,9 @@ export class UsersApi extends BaseApi {
     });
   }
 
-  /** GET https://jsonplaceholder.typicode.com/users/1%20OR%201%3D1 */
-  async confirmGETUsers1WithASQLShapedIdReturnsA(): Promise<APIResponse> {
-    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1%20OR%201%3D1", {
+  /** GET https://jsonplaceholder.typicode.com/users/1%20OR%201=1 */
+  async confirmGETUsers1HandlesASQLInjectionShapedId(): Promise<APIResponse> {
+    return this.send("GET", "https://jsonplaceholder.typicode.com/users/1%20OR%201=1", {
       headers: {"Accept":"application/json"},
     });
   }
