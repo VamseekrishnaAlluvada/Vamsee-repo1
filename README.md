@@ -41,6 +41,7 @@ default, runs in parallel, and saves a video + trace for every test.
     traces/                Playwright traces and videos
     logs/                  execution logs
     .github/workflows/     CI (GitHub Actions)
+    Jenkinsfile            CI (Jenkins declarative pipeline)
 
 Specs talk to page objects, never to raw selectors. When the UI changes, fix the
 page object under pages/, not the tests.
