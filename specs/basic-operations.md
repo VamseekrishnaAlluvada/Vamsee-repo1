@@ -5,189 +5,199 @@ suite, grouped by module. Each numbered scenario maps to the correspondingly
 numbered test in `tests/<module>/<module>.spec.ts`.
 
 - **Total scenarios:** 14
-- **Modules:** API
+- **Modules:** Authentication
 
-## API
+## Authentication
 
-### 1. Verify GET /v2/pet/findByStatus?status=available returns 200 with a non-empty JSON array of pets
-**Feature:** Pet FindByStatus API · **Priority:** P0 · **Type:** api
+### 1. Verify successful login with valid standard_user credentials grants access to the protected area
+**Feature:** User Login · **Priority:** P0 · **Type:** positive
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that header "content-type" contains "application/json". → Expected: The "content-type" response header is present and contains "application/json".
-4. Assert that JSON body is a non-empty array. → Expected: The response body is an array containing at least one item.
-
-**Expected Result:** All 3 assertions pass — response status is 200; header "content-type" contains "application/json"; JSON body is a non-empty array.
-
-### 2. Confirm GET /v2/pet/findByStatus returns each pet with a numeric id and string status
-**Feature:** Pet FindByStatus API · **Priority:** P1 · **Type:** data
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable over HTTPS. The 'standard_user' account exists with password 'secret_sauce' and is not locked out.
 
 **Steps:**
 
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that JSON "0.id" is present. → Expected: The JSON field "0.id" is present in the response body.
-4. Assert that JSON "0.id" is of type number. → Expected: The JSON field "0.id" is present and is of type number.
-5. Assert that JSON "0.status" is of type string. → Expected: The JSON field "0.status" is present and is of type string.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed with the 'Username' field, 'Password' field, and 'Login' button
+2. Enter 'standard_user' into the field with placeholder 'Username' (user-name) → Expected: The Username field shows 'standard_user' and no error banner is displayed
+3. Enter 'secret_sauce' into the field with placeholder 'Password' (password) → Expected: The Password field shows masked characters (dots) and no error banner is displayed
+4. Click the 'Login' button → Expected: The browser navigates to https://www.saucedemo.com/inventory.html and the product inventory list is displayed
 
-**Expected Result:** All 4 assertions pass — response status is 200; JSON "0.id" is present; JSON "0.id" is of type number; JSON "0.status" is of type string.
+**Expected Result:** The visitor is authenticated and lands on the inventory (protected) page. A session is established.
 
-### 3. Confirm each returned pet carries a name and photoUrls array in GET /v2/pet/findByStatus
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** data
+### 2. Verify login is denied with a generic error when an unrecognized username is submitted
+**Feature:** Credential Validation · **Priority:** P0 · **Type:** security
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that JSON "0.name" is of type string. → Expected: The JSON field "0.name" is present and is of type string.
-4. Assert that JSON "0.photoUrls" is of type array. → Expected: The JSON field "0.photoUrls" is present and is of type array.
-
-**Expected Result:** All 3 assertions pass — response status is 200; JSON "0.name" is of type string; JSON "0.photoUrls" is of type array.
-
-### 4. Verify GET /v2/pet/findByStatus?status=available responds within 5000ms
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** edge
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. No account named 'jbsadmin' exists in the accepted username set.
 
 **Steps:**
 
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that response time is under 5000 ms. → Expected: The endpoint responds in under 5000 ms.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'jbsadmin' into the Username field → Expected: The Username field shows 'jbsadmin'
+3. Enter 'secret_sauce' into the Password field → Expected: The Password field shows masked characters
+4. Click the 'Login' button → Expected: No navigation occurs; an inline error banner appears stating 'Epic sadface: Username and password do not match any user in this service'
+5. Read the full text of the error banner → Expected: The message is generic and does not indicate specifically that the username was unrecognized; it does not reveal which field was wrong
 
-**Expected Result:** All 2 assertions pass — response status is 200; response time is under 5000 ms.
+**Expected Result:** Access is denied and a generic, non-enumerating error message is displayed; the visitor remains on the login page.
 
-### 5. Verify GET /v2/pet/findByStatus with status=pending returns 200 and a JSON array
-**Feature:** Pet FindByStatus API · **Priority:** P1 · **Type:** api
+### 3. Verify login fails with a generic error when a valid username is submitted with an incorrect password
+**Feature:** Credential Validation · **Priority:** P0 · **Type:** security
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=pending is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=pending. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that header "content-type" contains "application/json". → Expected: The "content-type" response header is present and contains "application/json".
-4. Assert that JSON "root" is of type array. → Expected: The JSON field "the response root" is present and is of type array.
-
-**Expected Result:** All 3 assertions pass — response status is 200; header "content-type" contains "application/json"; JSON "root" is of type array.
-
-### 6. Verify GET /v2/pet/findByStatus with status=sold returns 200 and a JSON array
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** api
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=sold is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. The 'standard_user' account exists with the correct password 'secret_sauce'.
 
 **Steps:**
 
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=sold. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that JSON "root" is of type array. → Expected: The JSON field "the response root" is present and is of type array.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'standard_user' into the Username field → Expected: The Username field shows 'standard_user'
+3. Enter 'wrong_password_123' into the Password field → Expected: The Password field shows masked characters
+4. Click the 'Login' button → Expected: No navigation occurs; an inline error banner appears stating 'Epic sadface: Username and password do not match any user in this service'
+5. Compare the error text to the unrecognized-username error → Expected: The message is identical and does not reveal that only the password was incorrect
 
-**Expected Result:** All 2 assertions pass — response status is 200; JSON "root" is of type array.
+**Expected Result:** Authentication fails with a generic error that does not disclose which field was wrong; the visitor stays on the login page.
 
-### 7. Return 400 for GET /v2/pet/findByStatus when the status filter value is invalid
-**Feature:** Pet FindByStatus API · **Priority:** P1 · **Type:** negative
+### 4. Verify a 'Username is required' error appears when submitting with both fields blank
+**Feature:** Username Field Validation · **Priority:** P1 · **Type:** negative
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=not_a_real_status is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=not_a_real_status. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is one of 400, 404. → Expected: The response status code is one of 400, 404.
-
-**Expected Result:** All 1 assertion pass — response status is one of 400, 404.
-
-### 8. Return 400 for GET /v2/pet/findByStatus when the required status parameter is omitted
-**Feature:** Pet FindByStatus API · **Priority:** P1 · **Type:** negative
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable and both the Username and Password fields are empty.
 
 **Steps:**
 
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is under 500. → Expected: The response status code is below 500.
-3. Assert that response is an error (non-2xx). → Expected: The response status code is a non-2xx error, as this negative case expects.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed with empty Username and Password fields
+2. Without typing anything, click the 'Login' button → Expected: No navigation occurs and the form is not submitted
+3. Observe the inline error banner → Expected: An error banner is displayed stating 'Epic sadface: Username is required'
 
-**Expected Result:** All 2 assertions pass — response status is under 500; response is an error (non-2xx).
+**Expected Result:** No submission occurs and the 'Username is required' validation message is displayed.
 
-### 9. Confirm GET /v2/pet/findByStatus ignores an unknown query parameter and still returns 200
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** negative
+### 5. Verify a 'Password is required' error appears when a username is entered but the password is left blank
+**Feature:** Password Field Validation · **Priority:** P1 · **Type:** negative
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available&foo=bar is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available&foo=bar. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that JSON "root" is of type array. → Expected: The JSON field "the response root" is present and is of type array.
-
-**Expected Result:** All 2 assertions pass — response status is 200; JSON "root" is of type array.
-
-### 10. Reject POST /v2/pet/findByStatus with a 405 when a write method is used on a read-only endpoint
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** negative
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable and the Password field is empty.
 
 **Steps:**
 
-1. Send an HTTP POST request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is one of 404, 405. → Expected: The response status code is one of 404, 405.
-3. Assert that response is an error (non-2xx). → Expected: The response status code is a non-2xx error, as this negative case expects.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'standard_user' into the Username field → Expected: The Username field shows 'standard_user'
+3. Leave the Password field empty and click the 'Login' button → Expected: No navigation occurs and the form is not submitted
+4. Observe the inline error banner → Expected: An error banner is displayed stating 'Epic sadface: Password is required'
 
-**Expected Result:** All 2 assertions pass — response status is one of 404, 405; response is an error (non-2xx).
+**Expected Result:** No submission occurs and the 'Password is required' validation message is displayed.
 
-### 11. Confirm GET /v2/pet/findByStatus accepts repeated status parameters without returning 500
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** edge
+### 6. Verify the locked_out_user receives the specific lockout error rather than access
+**Feature:** User Login · **Priority:** P1 · **Type:** negative
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available&status=pending is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available&status=pending. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is under 500. → Expected: The response status code is below 500.
-
-**Expected Result:** All 1 assertion pass — response status is under 500.
-
-### 12. Confirm GET /v2/pet/findByStatus does not return 500 for a SQL-injection-shaped status value
-**Feature:** Pet FindByStatus API · **Priority:** P1 · **Type:** edge
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available%27%20OR%20%271%27%3D%271 is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. The 'locked_out_user' account exists with password 'secret_sauce' and is in a locked-out state.
 
 **Steps:**
 
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available%27%20OR%20%271%27%3D%271. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is under 500. → Expected: The response status code is below 500.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'locked_out_user' into the Username field → Expected: The Username field shows 'locked_out_user'
+3. Enter 'secret_sauce' into the Password field → Expected: The Password field shows masked characters
+4. Click the 'Login' button → Expected: No navigation occurs; an error banner appears stating 'Epic sadface: Sorry, this user has been locked out.'
 
-**Expected Result:** All 1 assertion pass — response status is under 500.
+**Expected Result:** The locked-out account is denied access and the specific lockout error is displayed instead of the inventory page.
 
-### 13. Confirm GET /v2/pet/findByStatus handles an empty status value without a 500
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** edge
+### 7. Verify password input is masked from view during entry
+**Feature:** Password Field Validation · **Priority:** P1 · **Type:** security
 
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status= is reachable from the test environment.
-
-**Steps:**
-
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is under 500. → Expected: The response status code is below 500.
-
-**Expected Result:** All 1 assertion pass — response status is under 500.
-
-### 14. Confirm GET /v2/pet/findByStatus is idempotent, returning 200 on two consecutive identical requests
-**Feature:** Pet FindByStatus API · **Priority:** P2 · **Type:** edge
-
-**Precondition:** The API endpoint https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available is reachable from the test environment.
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable.
 
 **Steps:**
 
-1. Send an HTTP GET request to https://jsonplaceholder.typicode.com/v2/pet/findByStatus?status=available. → Expected: The endpoint accepts the request and returns an HTTP response — status code, headers and body — that the assertions below validate.
-2. Assert that response status is 200. → Expected: The response status code is exactly 200.
-3. Assert that JSON "root" is of type array. → Expected: The JSON field "the response root" is present and is of type array.
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'secret_sauce' into the Password field → Expected: The field renders masked characters (dots/asterisks), not the literal text 'secret_sauce'
+3. Inspect the Password field's input type attribute → Expected: The input element has type='password', confirming masked rendering
 
-**Expected Result:** All 2 assertions pass — response status is 200; JSON "root" is of type array.
+**Expected Result:** The password is visually masked and the input type is 'password'; plaintext is never shown.
+
+### 8. Verify failed login followed by corrected credentials successfully authenticates and clears the prior error
+**Feature:** Credential Validation · **Priority:** P1 · **Type:** e2e
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. The 'standard_user' account exists with password 'secret_sauce'.
+
+**Steps:**
+
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'standard_user' and 'bad_pass_001', then click 'Login' → Expected: An error banner appears stating 'Epic sadface: Username and password do not match any user in this service' and no navigation occurs
+3. Clear the Password field and enter 'secret_sauce' → Expected: The Password field shows masked characters for the new value
+4. Click the 'Login' button → Expected: The browser navigates to https://www.saucedemo.com/inventory.html and the prior error banner is no longer displayed
+
+**Expected Result:** Login succeeds on retry with corrected credentials and the previous error message is cleared rather than persisting.
+
+### 9. Verify submitting the form via Enter key in the password field triggers the same authentication behavior
+**Feature:** User Login · **Priority:** P2 · **Type:** edge
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. The 'standard_user' account exists with password 'secret_sauce'.
+
+**Steps:**
+
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'standard_user' into the Username field → Expected: The Username field shows 'standard_user'
+3. Enter 'secret_sauce' into the Password field → Expected: The Password field shows masked characters
+4. Press the Enter key while focus is in the Password field → Expected: The form submits and the browser navigates to https://www.saucedemo.com/inventory.html
+
+**Expected Result:** Pressing Enter in the password field authenticates the user identically to clicking the Login button.
+
+### 10. Verify username matching is case-sensitive and rejects a mixed-case variant of a valid username
+**Feature:** Credential Validation · **Priority:** P2 · **Type:** data
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. The accepted username 'standard_user' is stored in lowercase with password 'secret_sauce'.
+
+**Steps:**
+
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter 'Standard_User' into the Username field → Expected: The Username field shows 'Standard_User'
+3. Enter 'secret_sauce' into the Password field → Expected: The Password field shows masked characters
+4. Click the 'Login' button → Expected: No navigation occurs; an error banner appears stating 'Epic sadface: Username and password do not match any user in this service'
+
+**Expected Result:** The mixed-case username is rejected with the generic error, confirming case-sensitive matching.
+
+### 11. Verify whitespace-only input in username and password is rejected
+**Feature:** Credential Validation · **Priority:** P2 · **Type:** edge
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable.
+
+**Steps:**
+
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter three space characters into the Username field → Expected: The Username field shows whitespace
+3. Enter three space characters into the Password field → Expected: The Password field shows masked characters
+4. Click the 'Login' button → Expected: No navigation occurs; an error banner is displayed indicating the credentials do not match any user
+
+**Expected Result:** Whitespace-only credentials are rejected and access is denied.
+
+### 12. Verify injection-style input in the username field is safely handled and does not execute or corrupt the backend
+**Feature:** Credential Validation · **Priority:** P1 · **Type:** security
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable.
+
+**Steps:**
+
+1. Navigate to https://www.saucedemo.com/ → Expected: The login form is displayed
+2. Enter admin' OR '1'='1 into the Username field → Expected: The Username field accepts the literal string with no page error
+3. Enter 'secret_sauce' into the Password field → Expected: The Password field shows masked characters
+4. Click the 'Login' button → Expected: No navigation occurs; the generic 'does not match any user' error is displayed and no authentication bypass occurs
+5. Observe the page for any raw stack trace, SQL error, or executed script → Expected: No backend error, alert dialog, or raw error text appears; the input was handled safely
+
+**Expected Result:** The injection payload is treated as invalid literal input, access is denied, and no error leakage or execution occurs.
+
+### 13. Verify direct navigation to a protected URL without authentication redirects to the login page
+**Feature:** User Login · **Priority:** P0 · **Type:** security
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable. No active authenticated session exists in the browser.
+
+**Steps:**
+
+1. Ensure no session exists by opening a fresh browser context, then navigate directly to https://www.saucedemo.com/inventory.html → Expected: The application does not render the inventory content
+2. Observe the resulting page → Expected: The browser is redirected to https://www.saucedemo.com/ and an error banner indicates the page can only be accessed after login (e.g., 'You can only access "/inventory.html" when you are logged in.')
+
+**Expected Result:** Unauthenticated access to the protected inventory URL is denied and the visitor is returned to the login page.
+
+### 14. Verify login credentials are transmitted over HTTPS
+**Feature:** User Login · **Priority:** P1 · **Type:** security
+
+**Precondition:** The login page at https://www.saucedemo.com/ is reachable.
+
+**Steps:**
+
+1. Navigate to https://www.saucedemo.com/ and inspect the address bar and certificate → Expected: The URL scheme is https and the connection is reported as secure with a valid certificate
+2. Open browser developer tools Network tab, enter 'standard_user' and 'secret_sauce', and click 'Login' → Expected: All requests involved in the login are made to https endpoints with no insecure (http) credential transmission
+
+**Expected Result:** The login page and credential submission are served and transmitted exclusively over HTTPS.
