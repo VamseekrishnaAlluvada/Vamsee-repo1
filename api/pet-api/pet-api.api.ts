@@ -8,34 +8,106 @@ import { BaseApi } from '../base.api';
  * response; the URL, headers and payload live here and nowhere else.
  */
 export class PetApi extends BaseApi {
-  /** POST https://petstore.swagger.io/v2/pet */
-  async verifyPOSTV2PetCreatesAPetAndReturns200WithA(): Promise<APIResponse> {
-    return this.send("POST", "https://petstore.swagger.io/v2/pet", {
-      headers: {"Content-Type":"application/json","Accept":"application/json"},
-      data: "{\"id\":987654321,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"name\":\"QA-Doggo\",\"photoUrls\":[\"https://example.com/dog.png\"],\"tags\":[{\"id\":1,\"name\":\"automation\"}],\"status\":\"available\"}",
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async verifyPUTApiV3PetReturns200WithTheFullPet(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":10,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
     });
   }
 
-  /** POST https://petstore.swagger.io/v2/pet */
-  async rejectPOSTV2PetWithA4xxWhenTheRequestBodyIs(): Promise<APIResponse> {
-    return this.send("POST", "https://petstore.swagger.io/v2/pet", {
-      headers: {"Content-Type":"application/json","Accept":"application/json"},
-      data: "{\"id\":987654321,\"name\":\"QA-Doggo\",\"status\":\"available\"",
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async rejectPUTApiV3PetWith404WhenUpdatingAPetId(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":99999999,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
     });
   }
 
-  /** POST https://petstore.swagger.io/v2/pet */
-  async rejectPOSTV2PetWithA4xxWhenTheIdFieldCarries(): Promise<APIResponse> {
-    return this.send("POST", "https://petstore.swagger.io/v2/pet", {
-      headers: {"Content-Type":"application/json","Accept":"application/json"},
-      data: "{\"id\":\"not-a-number\",\"category\":{\"id\":1,\"name\":\"Dogs\"},\"name\":\"QA-Doggo\",\"photoUrls\":[\"https://example.com/dog.png\"],\"tags\":[{\"id\":1,\"name\":\"automation\"}],\"status\":\"available\"}",
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async rejectPUTApiV3PetWith4xxWhenTheIdFieldIsANon(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":\"not-a-number\",\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
     });
   }
 
-  /** GET https://petstore.swagger.io/v2/pet */
-  async return405ForGETAgainstPOSTOnlyV2PetCreate(): Promise<APIResponse> {
-    return this.send("GET", "https://petstore.swagger.io/v2/pet", {
-      headers: {"Content-Type":"application/json","Accept":"application/json"},
+  /** DELETE https://jsonplaceholder.typicode.com/api/v3/pet */
+  async return405ForPOSTApiV3PetWhenTheWrongHTTP(): Promise<APIResponse> {
+    return this.send("DELETE", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet?debug=true&foo=bar */
+  async confirmPUTApiV3PetIgnoresAnUnknownQuery(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet?debug=true&foo=bar", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":10,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async rejectPUTApiV3PetWith4xxWhenTheRequiredName(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"photoUrls\":[\"https://example.com\"],\"id\":10,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async return400ForPUTApiV3PetWhenTheRequestBodyIs(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"id\":10,",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async rejectPUTApiV3PetWith4xxWhenNameIsANumber(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":12345,\"photoUrls\":[\"https://example.com\"],\"id\":10,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async rejectPUTApiV3PetWith4xxWhenAnEmptyJSON(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async confirmPUTApiV3PetHandlesANegativeIdWithoutA(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":-1,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async confirmPUTApiV3PetHandlesAHugeOutOfRangeId(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":99999999999,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async confirmPUTApiV3PetHandlesAnEmptyStringName(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "Authorization": "Bearer " + (process.env.token ?? '') },
+      data: "{\"name\":\"\",\"photoUrls\":[\"https://example.com\"],\"id\":10,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
+    });
+  }
+
+  /** PUT https://jsonplaceholder.typicode.com/api/v3/pet */
+  async return401Or403ForPUTApiV3PetWhenNoBearer(): Promise<APIResponse> {
+    return this.send("PUT", "https://jsonplaceholder.typicode.com/api/v3/pet", {
+      headers: {"Accept":"application/json","Content-Type":"application/json"},
+      data: "{\"name\":\"doggie\",\"photoUrls\":[\"https://example.com\"],\"id\":10,\"category\":{\"id\":1,\"name\":\"Dogs\"},\"tags\":[{\"id\":1,\"name\":\"Example name\"}],\"status\":\"available\"}",
     });
   }
 }
